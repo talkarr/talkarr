@@ -9,3 +9,7 @@ allowBuilds:
   unrs-resolver: true
   youtube-dl-exec: true
 fetchTimeout: 300000
+
+patchedDependencies:
+  "@mui/material": "patches/@mui__material.patch"
+  "@mui/system": "patches/@mui__system.patch"
