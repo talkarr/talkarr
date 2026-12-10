@@ -61,7 +61,7 @@ jobs:
         id: eslint-frontend
         run: |
           SARIF_ESLINT_IGNORE_SUPPRESSED=true pnpm lint:frontend --max-warnings=0 --format @microsoft/eslint-formatter-sarif --output-file eslint-results.sarif
-          
+
           # if success, create an empty file
           if [ $? -eq 0 ]; then
               touch eslint-results-frontend.result
@@ -79,7 +79,7 @@ jobs:
         id: eslint-backend
         run: |
           SARIF_ESLINT_IGNORE_SUPPRESSED=true pnpm lint:backend --max-warnings=0 --format @microsoft/eslint-formatter-sarif --output-file eslint-results-backend.sarif
-          
+
           # if success, create an empty file
           if [ $? -eq 0 ]; then
               touch eslint-results-backend.result
@@ -136,15 +136,15 @@ jobs:
         timeout-minutes: 5
         run: |
           pnpm generate
-          
+
           pnpm dev:db
-          
+
           # wait for the database to be ready
           npx wait-on -t 3m tcp:5432
-  
+
           mkdir -p config
           chmod 777 -R config
-          
+
           echo "TALKARR_SECRET=verysecret" > .env.local
 
       - name: Run migrations
@@ -207,7 +207,7 @@ jobs:
           CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
           CURRENT_VERSION=$(git describe --tags --always)
           CURRENT_TAG=$(git describe --tags --abbrev=0 --exact-match 2>/dev/null || echo "false")
-          
+
           # set current branch to PR_BRANCH if it is a PR
           if [ -n "${PR_BRANCH}" ]; then
               CURRENT_BRANCH=${PR_BRANCH}
@@ -261,14 +261,14 @@ jobs:
           tags="${{ steps.meta.outputs.tags }}"
           first_tag=$(echo $tags | cut -d ' ' -f 1)
           ref=$(docker manifest inspect -v "$first_tag" | jq -r '.[0].Ref')
-          
+
           if [ -z "${ref}" ]; then
               echo "Failed to get the sha of the container"
               exit 1
           fi
-          
+
           echo "ref=${ref}"
-          
+
           # output sha
           echo "ref=${ref}" >> $GITHUB_OUTPUT
 
@@ -282,7 +282,7 @@ jobs:
           layer_count=$(docker manifest inspect -v "$first_tag" | jq -r '.[0].OCIManifest.layers | length')
           image_size=$(docker manifest inspect -v "$first_tag" | jq -r '.[0].OCIManifest.layers | map(.size) | add')
           image_size_fmt=$(numfmt --to=iec-i --suffix=B $image_size)
-          
+
           echo "===== Container statistics ====="
           echo "Tags: $tags"
           echo "Labels: $labels"
@@ -350,11 +350,11 @@ jobs:
         run: |
           # Check if "docker compose" is installed
           version=$(docker compose version --short 2>/dev/null)
-          
+
           if [ -n "$version" ]; then
               exit 0
           fi
-          
+
           sudo apt-get update
           sudo apt-get install -y docker-compose-plugin tree
 
@@ -365,10 +365,10 @@ jobs:
       - name: Start Database
         run: |
           docker compose -f docker-compose.dev.yml up --wait db
-          
+
           # wait for the database to be ready
           npx wait-on -t 3m tcp:5432
-          
+
           # print container status
           docker ps -a
 
@@ -381,22 +381,22 @@ jobs:
               echo "The .env file is empty"
               exit 1
           fi
-          
+
           echo "TALKARR_LOG_LEVEL=debug" >> .env # make sure full debug logging is activated
-          
+
           mkdir -p config/logs
           chmod 777 -R config
-          
+
           mkdir -p e2e/e2e-test-folder
           chmod 777 -R e2e/e2e-test-folder
-          
+
           docker run -d --rm -v ./.env:/app/.env -v ./config:/app/config -v ./e2e/e2e-test-folder:/app/e2e/e2e-test-folder --network host ${{ env.container_ref }}
-          
+
           echo "Waiting for the app to be ready"
-          
+
           # wait for the app to be ready on /api/healthz
           npx wait-on -t 3m -d 10000 -i 1000 -v http://localhost:3232/api/healthz
-          
+
           # open / page
           npx wait-on -t 1m -i 1000 -v http://localhost:3232/
 
@@ -464,7 +464,7 @@ jobs:
           if [ -z "${{ env.TESTING_STATUS }}" ]; then
               exit 1
           fi
-          
+
           if [ "${{ env.TESTING_STATUS }}" -ne 0 ]; then
               exit 1
           fi
@@ -504,17 +504,17 @@ jobs:
           platforms: ${{ env.PLATFORMS }}
 
       - name: Tag ghcr container with latest using buildx
-        run: |  
+        run: |
           # tag the container as latest
           docker buildx imagetools create "${{ env.container_ref }}" --tag "ghcr.io/${{ github.repository }}:latest"
-          
+
           echo "Successfully tagged the ghcr container with the tag: latest"
 
       - name: Tag ghcr container with git tag using buildx
         run: |
           # tag the container with the git tag
           docker buildx imagetools create "${{ env.container_ref }}" --tag "ghcr.io/${{ github.repository }}:${{ github.ref_name }}"
-          
+
           echo "Successfully tagged the ghcr container with the tag: ${{ github.ref_name }}"
 
   release:
