@@ -1,7 +1,7 @@
-diff --git a/node_modules/@mui/material/InputBase/InputBase.d.ts b/node_modules/@mui/material/InputBase/InputBase.d.ts
+diff --git a/InputBase/InputBase.d.ts b/InputBase/InputBase.d.ts
 index 3ff9c56..064648a 100644
---- a/node_modules/@mui/material/InputBase/InputBase.d.ts
-+++ b/node_modules/@mui/material/InputBase/InputBase.d.ts
+--- a/InputBase/InputBase.d.ts
++++ b/InputBase/InputBase.d.ts
 @@ -80,7 +80,9 @@ export interface InputBaseProps extends StandardProps<React.HTMLAttributes<HTMLD
     * [Attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#attributes) applied to the `input` element.
     * @default {}
