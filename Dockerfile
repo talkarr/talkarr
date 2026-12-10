@@ -10,10 +10,6 @@ RUN apk add --no-cache libc6-compat ffmpeg yt-dlp \
 # Install dependencies
 FROM base AS deps
 
-# https://github.com/nodejs/docker-node/issues/1335#issuecomment-1743914810
-RUN pnpm config set fetch-timeout 500000 -g && \
-    pnpm add -g node-gyp
-
 WORKDIR /app
 
 # Copy the generate-licenses script
