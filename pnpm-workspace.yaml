@@ -13,3 +13,6 @@ fetchTimeout: 300000
 patchedDependencies:
   "@mui/material": "patches/@mui__material.patch"
   "@mui/system": "patches/@mui__system.patch"
+
+nodeLinker: hoisted
+addMissingPeerTypes: true
