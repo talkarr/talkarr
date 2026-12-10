@@ -1,5 +1,8 @@
 FROM node:24-alpine AS base
 
+COPY --from=ghcr.io/pnpm/pnpm:12-alpine /opt/pnpm /opt/pnpm
+RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; done
+
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 RUN apk add --no-cache libc6-compat ffmpeg yt-dlp \
     pkgconfig pixman build-base g++ cairo-dev pango-dev giflib-dev git curl
